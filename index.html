@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>디지털 광고 & 애드테크 용어 15문항 테스트</title>
+    <!-- Tailwind CSS CDN 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 선택지 라디오 버튼 커스텀 스타일 */
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover:not(.disabled-option) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- 상단 진행률 바 (고정) -->
+    <div class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm">AD</span>
+                <span class="font-bold text-slate-800 text-sm sm:text-base tracking-tight">Ad-Tech 용어 역량 평가</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span id="progress-text" class="text-xs sm:text-sm font-semibold text-slate-600">0 / 15 문항 완료</span>
+                <div class="w-24 sm:w-36 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300 ease-out rounded-full" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림 메시지 모달/배너 (alert() 대체용 커스텀 UI) -->
+    <div id="toast-container" class="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+        <div id="toast-box" class="bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-xl border border-slate-700 flex items-center justify-between pointer-events-auto">
+            <div class="flex items-center space-x-3">
+                <svg id="toast-icon" class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <p id="toast-message" class="text-sm font-medium leading-snug">알림 메시지</p>
+            </div>
+            <button onclick="hideToast()" class="text-slate-400 hover:text-white ml-3 p-1 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 flex-grow">
+        
+        <!-- 헤더 및 응시자 정보 카드 -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mb-8 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-2">Criteo & 퍼포먼스 마케팅 가이드 기반</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">디지털 광고 핵심 용어 테스트</h1>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1.5">실무에서 자주 쓰이는 애드테크, 과금 방식, 성과 지표 용어 15문항을 풀어보세요.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 text-xs text-slate-600 shrink-0">
+                    <div class="flex items-center justify-between gap-4 mb-1">
+                        <span>총 문항 수</span>
+                        <span class="font-bold text-slate-900">15문항 (객관식 5지선다)</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-4">
+                        <span>만점 기준</span>
+                        <span class="font-bold text-indigo-600">100점 (문항당 약 6.67점)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 응시자 이름 입력 필드 -->
+            <div class="bg-slate-50/70 rounded-xl p-4 sm:p-5 border border-slate-200">
+                <label for="user-name" class="block text-sm font-bold text-slate-800 mb-2">
+                    응시자 성명 <span class="text-rose-500">*</span>
+                </label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <input type="text" id="user-name" placeholder="이름을 입력해주세요 (예: 김마케터)" 
+                            class="block w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm sm:text-base font-medium shadow-sm">
+                    </div>
+                </div>
+                <p id="name-error" class="hidden text-rose-600 text-xs font-medium mt-2 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                    채점을 진행하려면 응시자 이름을 반드시 입력해야 합니다.
+                </p>
+            </div>
+        </header>
+
+        <!-- 채점 결과 리포트 섹션 (초기에는 숨김) -->
+        <section id="result-section" class="hidden mb-10 transform transition-all duration-500">
+            <div class="bg-white rounded-2xl shadow-lg border-2 border-indigo-500/30 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-700 px-6 py-6 sm:px-8 sm:py-8 text-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold backdrop-blur-sm mb-2">평가 결과 리포트</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                                <span id="result-user-name" class="underline decoration-amber-300 decoration-2 underline-offset-4">응시자</span>님의 테스트 점수
+                            </h2>
+                            <p id="result-feedback-summary" class="text-indigo-100 text-sm sm:text-base mt-2">결과 요약 문구</p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-6 py-4 text-center shrink-0">
+                            <div class="text-xs uppercase tracking-wider text-indigo-100 font-semibold">최종 점수</div>
+                            <div class="text-4xl sm:text-5xl font-black text-white mt-1">
+                                <span id="result-score">0</span><span class="text-xl sm:text-2xl font-bold text-indigo-200 ml-1">점</span>
+                            </div>
+                            <div class="text-xs text-amber-300 font-bold mt-1">
+                                정답 <span id="result-correct-count">0</span> / 15문항
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 sm:p-8 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3 text-sm text-slate-600">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">정답</span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-800">오답</span>
+                        <span>아래 문항별 상세 해설을 확인해보세요.</span>
+                    </div>
+                    <button type="button" onclick="resetQuiz()" class="w-full sm:w-auto px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>다시 응시하기</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 15개 문항 리스트 컨테이너 -->
+        <form id="quiz-form" class="space-y-6">
+            <!-- JavaScript로 문항이 동적 렌더링됩니다 -->
+        </form>
+
+        <!-- 하단 채점하기 버튼 영역 -->
+        <div class="mt-10 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center">
+            <p class="text-sm text-slate-500 mb-4">모든 문항의 답안을 선택하고 응시자 이름을 입력한 후 채점하기 버튼을 눌러주세요.</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" id="submit-btn" onclick="gradeQuiz()" 
+                    class="w-full sm:w-64 py-4 px-8 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-base sm:text-lg rounded-xl shadow-lg shadow-indigo-600/20 transition-all transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>채점하기</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400">
+        <p>디지털 마케팅 & 애드테크(Ad-Tech) 핵심 용어 평가 시스템</p>
+    </footer>
+
+    <!-- 퀴즈 데이터 및 로직 스크립트 -->
+    <script>
+        /**
+         * 15개 객관식(5지선다) 광고 및 애드테크 용어 문항 데이터
+         * 크리테오(Criteo) 광고 용어집 및 표준 퍼포먼스 마케팅 핵심 개념 기반
+         */
+        const quizData = [
+            {
+                id: 1,
+                category: "성과 측정 및 기여도",
+                question: "사용자가 광고를 보거나 클릭한 후 최종 구매나 회원가입 등의 전환(Conversion)에 이르기까지, 어떤 터치포인트(광고 채널)가 전환에 얼마나 기여했는지 분석하고 가치를 배분하는 모델을 무엇이라고 하나요?",
+                options: [
+                    "어트리뷰션 (Attribution)",
+                    "리타겟팅 (Retargeting)",
+                    "프리퀀시 캡핑 (Frequency Capping)",
+                    "인벤토리 (Inventory)",
+                    "트래픽 스푸핑 (Traffic Spoofing)"
+                ],
+                answer: 0,
+                explanation: "어트리뷰션(Attribution, 기여도 분석)은 고객이 전환에 도달하기까지 거친 여러 광고 접점 중 어떤 채널과 캠페인이 실질적인 성과를 이끌어냈는지 규명하고 성과를 배분하는 과정입니다."
+            },
+            {
+                id: 2,
+                category: "광고 노출 및 과금",
+                question: "웹페이지나 앱 화면에 광고가 사용자에게 1회 표시되는 것을 의미하는 지표이며, 보통 1,000회 단위로 묶어 CPM 과금의 기준이 되는 용어는 무엇인가요?",
+                options: [
+                    "클릭 (Click)",
+                    "노출 (Impression)",
+                    "도달 (Reach)",
+                    "세션 (Session)",
+                    "바운스 (Bounce)"
+                ],
+                answer: 1,
+                explanation: "노출(Impression)은 광고 콘텐츠가 사용자의 화면에 불러와져 표시된 횟수를 의미합니다. 동일한 사용자에게 3번 보이면 노출은 3회로 집계됩니다."
+            },
+            {
+                id: 3,
+                category: "효율 지표 계산",
+                question: "광고 캠페인이 50,000회 노출(Impression)되었고, 이 중 1,000회의 클릭(Click)이 발생했습니다. 이 광고의 클릭률(CTR)은 얼마인가요?",
+                options: [
+                    "0.2%",
+                    "0.5%",
+                    "2.0%",
+                    "5.0%",
+                    "20.0%"
+                ],
+                answer: 2,
+                explanation: "CTR(Click-Through Rate, 클릭률)은 '(클릭 수 ÷ 노출 수) × 100'으로 계산합니다. (1,000 ÷ 50,000) × 100 = 2.0%입니다."
+            },
+            {
+                id: 4,
+                category: "과금 모델 (Bidding)",
+                question: "광고가 1,000회 노출될 때마다 광고주가 비용을 지불하는 방식으로, 주로 브랜드 인지도 확산이나 대규모 도달을 목표로 하는 디스플레이/동영상 광고에서 많이 활용되는 과금 모델은?",
+                options: [
+                    "CPC (Cost Per Click)",
+                    "CPA (Cost Per Action)",
+                    "CPS (Cost Per Sale)",
+                    "CPM (Cost Per Mille)",
+                    "CPI (Cost Per Install)"
+                ],
+                answer: 3,
+                explanation: "CPM(Cost Per Mille)에서 'Mille'은 라틴어로 1,000을 뜻하며, 광고 1,000회 노출당 지불하는 광고 비용을 의미합니다."
+            },
+            {
+                id: 5,
+                category: "수익성 핵심 지표",
+                question: "광고비로 200만 원을 지출하여 총 1,000만 원의 매출이 발생했습니다. 이때 광고비 대비 매출액을 백분율로 나타낸 지표(ROAS)와 그 수치가 올바르게 짝지어진 것은?",
+                options: [
+                    "ROI - 500%",
+                    "ROAS - 500%",
+                    "ROAS - 20%",
+                    "CPA - 500%",
+                    "LTV - 400%"
+                ],
+                answer: 1,
+                explanation: "ROAS(Return On Ad Spend, 광고비 대비 매출액)는 '(광고로 발생한 매출 ÷ 광고비) × 100'으로 산출합니다. (1,000만 원 ÷ 200만 원) × 100 = 500%입니다."
+            },
+            {
+                id: 6,
+                category: "타겟팅 전략",
+                question: "자사 웹사이트나 모바일 앱을 이미 방문하여 상품을 조회하거나 장바구니에 담았지만 구매하지 않고 이탈한 사용자에게, 다른 매체를 통해 해당 상품의 광고를 다시 노출하여 구매를 유도하는 기법은?",
+                options: [
+                    "문맥 타겟팅 (Contextual Targeting)",
+                    "데모그래픽 타겟팅 (Demographic Targeting)",
+                    "리타겟팅 (Retargeting)",
+                    "지오펜싱 (Geofencing)",
+                    "블랙리스트 타겟팅 (Blacklist Targeting)"
+                ],
+                answer: 2,
+                explanation: "리타겟팅(Retargeting)은 쿠키나 광고 식별자(ADID/IDFA) 등을 기반으로 브랜드와 이미 상호작용한 이력이 있는 잠재 고객을 추적해 맞춤형 광고를 재노출하는 핵심 퍼포먼스 기법입니다."
+            },
+            {
+                id: 7,
+                category: "광고 품질 및 가시성",
+                question: "디스플레이 또는 동영상 광고가 웹페이지에 로드되었더라도 스크롤 하단에 위치해 사용자가 실제로 보지 못할 수 있습니다. IAB 기준(디스플레이 광고 면적의 50% 이상이 1초 이상 화면에 노출)처럼 '사용자가 실제로 볼 수 있는 영역에 노출된 비율'을 뜻하는 지표는?",
+                options: [
+                    "조회 가능성 / 가시성 (Viewability)",
+                    "도달률 (Reach Rate)",
+                    "이탈률 (Bounce Rate)",
+                    "체류 시간 (Dwell Time)",
+                    "광고 피로도 (Ad Fatigue)"
+                ],
+                answer: 0,
+                explanation: "가시성(Viewability)은 단순 광고 서버 호출(Impression)을 넘어, 실제 사용자 브라우저 화면(Viewport)에 광고가 유효하게 보였는지를 측정하는 핵심 품질 지표입니다."
+            },
+            {
+                id: 8,
+                category: "광고 피로도 관리",
+                question: "동일한 사용자에게 특정 광고가 지나치게 반복 노출되어 광고 피로도가 높아지거나 예산이 낭비되는 것을 막기 위해, 일정 기간 동안 1인당 최대 노출 횟수를 제한하는 기능은 무엇인가요?",
+                options: [
+                    "데이파팅 (Dayparting)",
+                    "비드 쉐이딩 (Bid Shading)",
+                    "프리퀀시 캡핑 (Frequency Capping)",
+                    "딥링킹 (Deep Linking)",
+                    "크로스 디바이스 (Cross-Device)"
+                ],
+                answer: 2,
+                explanation: "프리퀀시 캡핑(Frequency Capping)은 특정 기간(예: 하루 또는 일주일) 동안 한 명의 고유 사용자에게 동일한 광고가 노출되는 최대 빈도(Frequency)를 제한하는 설정입니다."
+            },
+            {
+                id: 9,
+                category: "애드테크 생태계",
+                question: "광고주가 여러 애드 익스체인지(Ad Exchange)와 매체의 광고 지면을 실시간 경매(RTB) 방식으로 통합 구매하고, 타겟팅 및 입찰을 자동화하여 관리할 수 있도록 돕는 광고주 측 플랫폼은 무엇인가요?",
+                options: [
+                    "SSP (Supply-Side Platform)",
+                    "DSP (Demand-Side Platform)",
+                    "CMS (Content Management System)",
+                    "CRM (Customer Relationship Management)",
+                    "ERP (Enterprise Resource Planning)"
+                ],
+                answer: 1,
+                explanation: "DSP(Demand-Side Platform)는 광고주 및 대행사가 다양한 매체의 광고 인벤토리를 단일 인터페이스에서 오디언스 데이터 기반으로 입찰·구매할 수 있게 해주는 수요 측 플랫폼입니다. (반대로 매체사 측 플랫폼은 SSP입니다.)"
+            },
+            {
+                id: 10,
+                category: "과금 및 전환 효율",
+                question: "광고주가 설정한 특정 행동(회원가입, 앱 설치, 상담 신청, 구매 등)이 1건 발생할 때마다 지불하는 평균 광고 비용을 의미하는 지표는 무엇인가요?",
+                options: [
+                    "CPC (Cost Per Click)",
+                    "CPM (Cost Per Mille)",
+                    "CPA (Cost Per Action / Acquisition)",
+                    "CPV (Cost Per View)",
+                    "CTR (Click-Through Rate)"
+                ],
+                answer: 2,
+                explanation: "CPA(Cost Per Action 또는 Cost Per Acquisition)는 총 광고비를 총 전환(행동) 수로 나눈 값으로, 고객 획득당 단가를 측정하는 대표적인 지표입니다."
+            },
+            {
+                id: 11,
+                category: "유저 식별 및 트래킹",
+                question: "사용자가 스마트폰으로 상품 광고를 클릭해 둘러본 뒤, 나중에 PC 웹브라우저로 접속해 최종 구매를 완료했습니다. 이처럼 한 사용자가 여러 기기를 넘나들며 보이는 행동을 연결하여 식별·분석하는 기술은?",
+                options: [
+                    "크로스 디바이스 트래킹 (Cross-Device Tracking)",
+                    "문맥 분석 (Contextual Analysis)",
+                    "스플릿 테스팅 (A/B Testing)",
+                    "화이트리스트 (Whitelist)",
+                    "애드 블로킹 (Ad Blocking)"
+                ],
+                answer: 0,
+                explanation: "크로스 디바이스(Cross-Device) 기술은 모바일, 태블릿, 데스크톱 등 다중 기기 환경에서 동일 사용자의 여정을 연결하여 정확한 리타겟팅과 기여도 측정을 가능하게 합니다."
+            },
+            {
+                id: 12,
+                category: "광고 소재 최적화",
+                question: "이커머스 광고주가 수천 개의 상품 카탈로그(피드)를 연동해 두면, 사용자의 최근 조회 상품이나 관심사에 맞춰 상품 이미지, 가격, 할인율 등을 실시간으로 조합해 개인화된 배너를 자동 생성하는 기술은?",
+                options: [
+                    "네이티브 애드 (Native Ad)",
+                    "다이나믹 크리에이티브 최적화 (DCO)",
+                    "인터스티셜 광고 (Interstitial Ad)",
+                    "리워드 광고 (Rewarded Ad)",
+                    "스폰서드 검색 (Sponsored Search)"
+                ],
+                answer: 1,
+                explanation: "DCO(Dynamic Creative Optimization)는 사용자의 행동 데이터와 상품 피드(Product Feed)를 결합하여 개인별로 가장 전환 확률이 높은 소재 요소를 실시간으로 조립해 보여주는 기술입니다."
+            },
+            {
+                id: 13,
+                category: "데이터 및 오디언스",
+                question: "자사의 기존 우수 구매 고객(Seed Audience)의 행동 패턴, 관심사, 인구통계학적 특성을 머신러닝으로 분석하여, 이와 가장 유사한 성향을 가진 새로운 잠재 고객군을 확장 발굴하는 타겟팅 방식은?",
+                options: [
+                    "유사 타겟팅 (Lookalike Audience)",
+                    "리타겟팅 (Retargeting)",
+                    "키워드 타겟팅 (Keyword Targeting)",
+                    "위치 기반 타겟팅 (Location Targeting)",
+                    "언어 타겟팅 (Language Targeting)"
+                ],
+                answer: 0,
+                explanation: "유사 타겟팅(Lookalike Audience)은 자사의 핵심 고객(1st Party Data)을 기준(Seed)으로 삼아 매체 알고리즘이 유사한 특성의 신규 잠재 고객을 찾아주는 고효율 모객 전략입니다."
+            },
+            {
+                id: 14,
+                category: "입찰 및 경매 메커니즘",
+                question: "사용자가 웹페이지를 여는 찰나의 순간(약 0.1초 이내)에 광고 지면(Impression)을 두고 수많은 광고주가 자동으로 입찰가를 제시하여 최고가 입찰자의 광고가 낙찰·노출되는 실시간 경매 기술은?",
+                options: [
+                    "직접 구매 (Direct Buying)",
+                    "RTB (Real-Time Bidding)",
+                    "SEO (Search Engine Optimization)",
+                    "CRM (Customer Relationship Management)",
+                    "ASO (App Store Optimization)"
+                ],
+                answer: 1,
+                explanation: "RTB(Real-Time Bidding, 실시간 입찰)는 프로그래매틱 광고의 핵심 기술로, 노출이 발생하는 즉시 100밀리초(0.1초) 내에 경매가 이루어져 가장 적합한 광고가 송출됩니다."
+            },
+            {
+                id: 15,
+                category: "고객 생애 가치",
+                question: "한 명의 고객이 자사 브랜드와 관계를 유지하는 전체 기간 동안 발생시킬 것으로 예상되는 총 순수익 또는 총 매출 가치를 의미하며, 적정 CPA(고객 획득 단가)를 산정할 때 핵심 기준이 되는 지표는?",
+                options: [
+                    "CVR (Conversion Rate)",
+                    "LTV (Lifetime Value)",
+                    "eCPM (Effective CPM)",
+                    "bounce Rate (이탈률)",
+                    "UV (Unique Visitor)"
+                ],
+                answer: 1,
+                explanation: "LTV(Lifetime Value, 고객 생애 가치)는 고객 한 명이 평생 기업에 가져다주는 총가치입니다. 일반적으로 지속 가능한 성장을 위해 LTV가 CAC(고객 획득 비용)보다 높아야 합니다."
+            }
+        ];
+
+        // 상태 관리 변수
+        let userAnswers = new Array(quizData.length).fill(null);
+        let isSubmitted = false;
+        let toastTimeout = null;
+
+        /**
+         * 커스텀 알림 토스트 표시 (alert() 미사용 원칙 준수)
+         */
+        function showToast(message, type = 'warning') {
+            const container = document.getElementById('toast-container');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMessage.textContent = message;
+
+            if (type === 'success') {
+                toastIcon.classList.remove('text-amber-400', 'text-rose-400');
+                toastIcon.classList.add('text-emerald-400');
+            } else if (type === 'error') {
+                toastIcon.classList.remove('text-amber-400', 'text-emerald-400');
+                toastIcon.classList.add('text-rose-400');
+            } else {
+                toastIcon.classList.remove('text-emerald-400', 'text-rose-400');
+                toastIcon.classList.add('text-amber-400');
+            }
+
+            container.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 4000);
+        }
+
+        function hideToast() {
+            const container = document.getElementById('toast-container');
+            container.classList.remove('opacity-100', 'translate-y-0');
+            container.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+        }
+
+        /**
+         * 상단 진행률 바 업데이트
+         */
+        function updateProgress() {
+            const answeredCount = userAnswers.filter(ans => ans !== null).length;
+            const total = quizData.length;
+            const percentage = Math.round((answeredCount / total) * 100);
+
+            document.getElementById('progress-text').textContent = `${answeredCount} / ${total} 문항 완료`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        /**
+         * 15개 문항 HTML 렌더링
+         */
+        function renderQuiz() {
+            const formContainer = document.getElementById('quiz-form');
+            formContainer.innerHTML = '';
+
+            const optionLabels = ['①', '②', '③', '④', '⑤'];
+
+            quizData.forEach((item, qIndex) => {
+                const questionCard = document.createElement('div');
+                questionCard.id = `question-card-${qIndex}`;
+                questionCard.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 transition-all duration-300';
+
+                // 문항 헤더
+                let cardHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-slate-900 text-white font-bold text-xs sm:text-sm">
+                                Q${item.id < 10 ? '0' + item.id : item.id}
+                            </span>
+                            <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">
+                                ${item.category}
+                            </span>
+                        </div>
+                        <span id="status-badge-${qIndex}" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-5">
+                        ${item.question}
+                    </h3>
+                    <div class="space-y-2.5" id="options-group-${qIndex}">
+                `;
+
+                // 5지선다 옵션 렌더링
+                item.options.forEach((optText, optIndex) => {
+                    cardHTML += `
+                        <label id="option-label-${qIndex}-${optIndex}" 
+                            class="option-card flex items-start p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-indigo-50/40 hover:border-indigo-300 cursor-pointer select-none">
+                            <input type="radio" name="question_${qIndex}" value="${optIndex}" 
+                                onchange="handleOptionSelect(${qIndex}, ${optIndex})"
+                                class="mt-0.5 h-4 w-4 text-indigo-600 border-slate-300 focus:ring-indigo-500 shrink-0 cursor-pointer">
+                            <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium leading-snug flex-grow">
+                                <span class="font-bold text-slate-500 mr-1.5">${optionLabels[optIndex]}</span>${optText}
+                            </span>
+                            <span id="option-tag-${qIndex}-${optIndex}" class="hidden ml-2 text-xs font-bold px-2 py-0.5 rounded shrink-0"></span>
+                        </label>
+                    `;
+                });
+
+                cardHTML += `</div>`;
+
+                // 채점 후 해설 영역 (초기 숨김)
+                cardHTML += `
+                    <div id="explanation-${qIndex}" class="hidden mt-5 pt-4 border-t border-slate-200/80">
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                            <div class="flex items-center space-x-1.5 text-xs font-bold text-indigo-700 mb-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>핵심 용어 해설</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.explanation}</p>
+                        </div>
+                    </div>
+                `;
+
+                questionCard.innerHTML = cardHTML;
+                formContainer.appendChild(questionCard);
+            });
+        }
+
+        /**
+         * 선택지 클릭 시 상태 업데이트
+         */
+        function handleOptionSelect(qIndex, optIndex) {
+            if (isSubmitted) return;
+
+            userAnswers[qIndex] = optIndex;
+
+            // 해당 문항의 모든 선택지 스타일 초기화 후 선택된 항목 강조
+            const totalOptions = quizData[qIndex].options.length;
+            for (let i = 0; i < totalOptions; i++) {
+                const label = document.getElementById(`option-label-${qIndex}-${i}`);
+                if (i === optIndex) {
+                    label.classList.remove('border-slate-200', 'bg-slate-50/50');
+                    label.classList.add('border-indigo-500', 'bg-indigo-50/70', 'ring-1', 'ring-indigo-500');
+                } else {
+                    label.classList.remove('border-indigo-500', 'bg-indigo-50/70', 'ring-1', 'ring-indigo-500');
+                    label.classList.add('border-slate-200', 'bg-slate-50/50');
+                }
+            }
+
+            // 미응답 강조 테두리가 있었다면 제거
+            const card = document.getElementById(`question-card-${qIndex}`);
+            card.classList.remove('border-rose-400', 'ring-2', 'ring-rose-200');
+
+            updateProgress();
+        }
+
+        /**
+         * 이름 입력 필드 실시간 유효성 검사 리스너
+         */
+        document.getElementById('user-name').addEventListener('input', function() {
+            const nameError = document.getElementById('name-error');
+            if (this.value.trim().length > 0) {
+                nameError.classList.add('hidden');
+                this.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+            }
+        });
+
+        /**
+         * 채점하기 실행 함수
+         */
+        function gradeQuiz() {
+            const nameInput = document.getElementById('user-name');
+            const userName = nameInput.value.trim();
+            const nameError = document.getElementById('name-error');
+
+            // 1. 응시자 이름 검증
+            if (!userName) {
+                nameError.classList.remove('hidden');
+                nameInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+                nameInput.focus();
+                nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('응시자 이름을 먼저 입력해주세요.', 'error');
+                return;
+            }
+
+            // 2. 미응답 문항 확인
+            const firstUnansweredIndex = userAnswers.findIndex(ans => ans === null);
+            if (firstUnansweredIndex !== -1) {
+                const unansweredCount = userAnswers.filter(ans => ans === null).length;
+                const targetCard = document.getElementById(`question-card-${firstUnansweredIndex}`);
+                
+                // 모든 미응답 카드에 시각적 표시
+                userAnswers.forEach((ans, idx) => {
+                    if (ans === null) {
+                        const card = document.getElementById(`question-card-${idx}`);
+                        card.classList.add('border-rose-400', 'ring-2', 'ring-rose-200');
+                    }
+                });
+
+                targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast(`아직 풀지 않은 문항이 ${unansweredCount}개 있습니다. (Q${firstUnansweredIndex + 1}번부터 확인해주세요)`, 'warning');
+                return;
+            }
+
+            // 3. 채점 진행
+            isSubmitted = true;
+            let correctCount = 0;
+
+            quizData.forEach((item, qIndex) => {
+                const userChoice = userAnswers[qIndex];
+                const correctChoice = item.answer;
+                const isCorrect = userChoice === correctChoice;
+
+                if (isCorrect) correctCount++;
+
+                const card = document.getElementById(`question-card-${qIndex}`);
+                const badge = document.getElementById(`status-badge-${qIndex}`);
+                const explanationBox = document.getElementById(`explanation-${qIndex}`);
+
+                // 카드 상태 배지 표시
+                badge.classList.remove('hidden');
+                if (isCorrect) {
+                    badge.textContent = '✓ 정답';
+                    badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                    card.classList.add('border-emerald-300');
+                } else {
+                    badge.textContent = '✕ 오답';
+                    badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700';
+                    card.classList.add('border-rose-300');
+                }
+
+                // 라디오 버튼 비활성화 및 정답/오답 하이라이트
+                const radios = document.querySelectorAll(`input[name="question_${qIndex}"]`);
+                radios.forEach(r => r.disabled = true);
+
+                item.options.forEach((_, optIndex) => {
+                    const label = document.getElementById(`option-label-${qIndex}-${optIndex}`);
+                    const tag = document.getElementById(`option-tag-${qIndex}-${optIndex}`);
+                    label.classList.add('disabled-option', 'cursor-default');
+                    label.classList.remove('hover:bg-indigo-50/40', 'hover:border-indigo-300', 'border-indigo-500', 'bg-indigo-50/70', 'ring-1', 'ring-indigo-500');
+
+                    if (optIndex === correctChoice) {
+                        // 실제 정답 표시
+                        label.classList.remove('border-slate-200', 'bg-slate-50/50');
+                        label.classList.add('border-emerald-500', 'bg-emerald-50/80', 'ring-1', 'ring-emerald-500');
+                        tag.textContent = '정답';
+                        tag.className = 'ml-2 text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white shrink-0';
+                    } else if (optIndex === userChoice && !isCorrect) {
+                        // 사용자가 선택한 오답 표시
+                        label.classList.remove('border-slate-200', 'bg-slate-50/50');
+                        label.classList.add('border-rose-500', 'bg-rose-50/80', 'ring-1', 'ring-rose-500');
+                        tag.textContent = '내 선택';
+                        tag.className = 'ml-2 text-xs font-bold px-2 py-0.5 rounded bg-rose-600 text-white shrink-0';
+                    }
+                });
+
+                // 해설 영역 표시
+                explanationBox.classList.remove('hidden');
+            });
+
+            // 4. 점수 계산 (100점 만점 환산, 반올림)
+            const finalScore = Math.round((correctCount / quizData.length) * 100);
+
+            // 결과 요약 멘트 생성
+            let summaryText = '';
+            if (finalScore === 100) {
+                summaryText = '완벽합니다! 디지털 광고와 애드테크 핵심 용어를 완벽하게 마스터하셨습니다.';
+            } else if (finalScore >= 80) {
+                summaryText = '우수한 성적입니다! 실무에 필요한 주요 퍼포먼스 마케팅 용어를 잘 이해하고 계십니다.';
+            } else if (finalScore >= 60) {
+                summaryText = '양호한 수준입니다. 오답 문항의 해설을 통해 헷갈리는 용어들을 한 번 더 점검해보세요.';
+            } else {
+                summaryText = '기초 용어 복습이 필요합니다. 아래 각 문항의 상세 해설을 읽고 다시 도전해보세요!';
+            }
+
+            // 결과 섹션 데이터 바인딩 및 표시
+            document.getElementById('result-user-name').textContent = userName;
+            document.getElementById('result-score').textContent = finalScore;
+            document.getElementById('result-correct-count').textContent = correctCount;
+            document.getElementById('result-feedback-summary').textContent = summaryText;
+
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.remove('hidden');
+
+            // 제출 버튼 상태 변경 및 이름 입력창 비활성화
+            nameInput.disabled = true;
+            nameInput.classList.add('bg-slate-100', 'text-slate-500');
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+            submitBtn.classList.add('bg-slate-400', 'cursor-not-allowed');
+            submitBtn.innerHTML = '<span>채점이 완료되었습니다</span>';
+
+            // 결과 화면으로 부드럽게 스크롤 이동
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast(`${userName}님의 채점이 완료되었습니다! (${finalScore}점)`, 'success');
+        }
+
+        /**
+         * 테스트 초기화 (다시 응시하기)
+         */
+        function resetQuiz() {
+            userAnswers = new Array(quizData.length).fill(null);
+            isSubmitted = false;
+
+            const nameInput = document.getElementById('user-name');
+            nameInput.disabled = false;
+            nameInput.classList.remove('bg-slate-100', 'text-slate-500');
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('bg-slate-400', 'cursor-not-allowed');
+            submitBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            submitBtn.innerHTML = `
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>채점하기</span>
+            `;
+
+            document.getElementById('result-section').classList.add('hidden');
+            renderQuiz();
+            updateProgress();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('테스트가 초기화되었습니다. 다시 풀어보세요!', 'success');
+        }
+
+        // 초기 렌더링 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
